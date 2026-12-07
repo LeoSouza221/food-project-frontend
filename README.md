@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Food Project — Frontend
 
-## Getting Started
+Interface web do Food Project, construída com Next.js e React. O frontend atual concentra-se em um painel administrativo inicial para autenticação e gerenciamento do catálogo.
 
-First, run the development server:
+## Estado atual
+
+- Tela de login administrativo em `/admin/login`.
+- Área administrativa protegida por verificação do usuário e do papel `admin`.
+- Listagem e criação de produtos em `/admin/products`.
+- Categorias carregadas do backend para apoiar o cadastro de produtos.
+- Route handlers Next.js fazem a comunicação servidor-servidor com a API e guardam o token de acesso em cookie `HttpOnly`.
+
+O fluxo de login e a integração com a API ainda precisam de alinhamento: o frontend valida uma propriedade `data.token`, enquanto a API atual retorna `data.accessToken`. Até corrigir esse contrato, não se deve considerar o login de ponta a ponta concluído. Ainda não há interface de cliente, carrinho ou checkout.
+
+## Tecnologias
+
+- Next.js 16 e React 19.
+- TypeScript.
+- TanStack Query.
+- Tailwind CSS 4.
+- ESLint.
+
+## Configuração e execução
+
+Requisitos: Node.js e npm. Na pasta `food-project-frontend/`, instale as dependências:
+
+```bash
+npm install
+```
+
+Configure `.env.local` com a URL base do backend:
+
+```env
+BACKEND_URL=http://localhost:3001
+```
+
+Inicie o backend na porta correspondente (por exemplo, `PORT=3001 npm run dev` na pasta `backend/`) e depois execute o frontend:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra `http://localhost:3000`. O valor de `BACKEND_URL` é usado pelos route handlers do servidor Next.js e não deve ser exposto como variável pública do navegador.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Comandos
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev
+npm run build
+npm run start
+npm run lint
+```
 
-## Learn More
+O projeto ainda não define um script de testes automatizados no `package.json`.
 
-To learn more about Next.js, take a look at the following resources:
+## Estrutura
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+app/
+├── (auth)/admin/login/
+├── admin/
+├── api/                 # proxy para autenticação, produtos e categorias
+└── layout.tsx
+components/
+├── auth/
+├── layout/
+└── ui/
+features/
+├── categories/
+└── products/
+lib/
+└── dal.ts               # leitura server-side do usuário autenticado
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+As páginas administrativas usam a camada `features/` para componentes, hooks e serviços; os endpoints em `app/api/` encaminham as chamadas ao backend sem expor o token ao código cliente.
 
-## Deploy on Vercel
+## Contratos e limitações identificados
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- O backend retorna `data.accessToken` e `data.refreshToken` no login. O frontend atual ainda não integra renovação ou revogação da sessão.
+- A leitura de produtos e categorias exige autenticação no backend. Um catálogo público depende de suporte explícito na API; não deve ser exposto usando credenciais privilegiadas no proxy.
+- O carrinho e os pedidos já existem no backend. O checkout calcula a taxa de entrega e o total no servidor, mas não há endpoint para consultar a taxa antes de criar o pedido.
+- Pedidos incluem `userId`, mas não os dados do cliente; o administrador pode consultá-los pela API de usuários.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Próximos passos
+
+- Corrigir o contrato de login e integrar sessão, renovação e logout com segurança.
+- Finalizar dashboard, catálogo administrativo, categorias, pedidos e consulta de usuários.
+- Criar uma leitura pública de catálogo no backend e integrá-la ao frontend, preservando as autorizações de escrita.
+- Criar uma prévia de checkout calculada pelo backend antes de implementar o resumo de entrega e total.
+- Criar as interfaces de cliente, carrinho, checkout, pedidos e perfil sobre os contratos do backend.
