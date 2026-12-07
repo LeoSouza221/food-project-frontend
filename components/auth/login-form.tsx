@@ -33,13 +33,18 @@ const LoginForm = () => {
       const data = await result.json();
 
       if (!result.ok) {
-        setErrorMessage(data.error || "Erro ao realizar login");
+        const messages: Record<number, string> = {
+          401: "Email, telefone ou senha inválidos.",
+          403: "Acesso permitido apenas para administradores.",
+          429: "Muitas tentativas. Aguarde e tente novamente.",
+        };
+        setErrorMessage(messages[result.status] || data.error || "Erro ao realizar login");
         return;
       }
 
       router.replace("/admin/products");
       router.refresh();
-    } catch (error) {
+    } catch {
       setErrorMessage("Erro ao realizar login");
     } finally {
       setIsLoading(false);

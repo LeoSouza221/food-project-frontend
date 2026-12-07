@@ -12,6 +12,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - Treat `../backend/src/` as the source of truth for API contracts, validation and authorization.
 - Keep backend credentials and tokens server-side; authenticated browser requests go through Next.js Route Handlers.
+- Admin login stores `data.accessToken` and `data.refreshToken` in HttpOnly cookies; logout revokes the refresh token. Automatic refresh is not integrated yet. Account for refresh-token rotation and the backend's shared per-IP auth rate limit when implementing it. Revoking a refresh token does not invalidate an already-issued access JWT.
 - Backend product and category reads require authentication; do not expose them publicly through a privileged proxy.
 - The backend calculates the delivery fee during checkout and currently provides no fee preview endpoint.
 - Preserve the existing `features/` domain organization and use the installed Next.js documentation when implementing changes.
+- Run `npm test`, `npm run lint`, and `npm run build` in the frontend when validating changes.

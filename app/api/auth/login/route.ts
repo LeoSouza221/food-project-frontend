@@ -1,6 +1,12 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import {
+  ACCESS_COOKIE,
+  REFRESH_COOKIE,
+  revokeRefreshToken,
+  sessionCookieOptions,
+} from "../../../../lib/auth-session";
 
 interface LoginRequest {
   identifier: string;
@@ -14,7 +20,8 @@ interface BackendLoginResponse {
       id: string;
       role: "admin" | "customer";
     };
-    token: string;
+    accessToken: string;
+    refreshToken: string;
   };
 }
 
@@ -41,8 +48,12 @@ const validateBackendLoginResponse = (result: unknown): result is BackendLoginRe
     "data" in result &&
     typeof result.data === "object" &&
     result.data !== null &&
-    "token" in result.data &&
-    typeof result.data.token === "string" &&
+    "accessToken" in result.data &&
+    typeof result.data.accessToken === "string" &&
+    result.data.accessToken.length > 0 &&
+    "refreshToken" in result.data &&
+    typeof result.data.refreshToken === "string" &&
+    result.data.refreshToken.length > 0 &&
     "user" in result.data &&
     typeof result.data.user === "object" &&
     result.data.user !== null &&
@@ -64,6 +75,14 @@ export async function POST(request: NextRequest) {
 
   if (!validateLoginRequest(body)) {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  }
+
+  const cookieStore = await cookies();
+  if (cookieStore.get(REFRESH_COOKIE)?.value) {
+    return NextResponse.json(
+      { error: "Encerre a sessão anterior antes de entrar novamente." },
+      { status: 409 },
+    );
   }
 
   try {
@@ -99,23 +118,30 @@ export async function POST(request: NextRequest) {
     }
 
     if (result.data.user.role !== "admin") {
+      const revokeResponse = await revokeRefreshToken(result.data.refreshToken);
+      if (!revokeResponse.ok) {
+        console.error("Unable to revoke rejected login session", revokeResponse.status);
+        return NextResponse.json(
+          { error: "Não foi possível encerrar a sessão recusada." },
+          { status: 502 },
+        );
+      }
       return NextResponse.json({ error: "Access denied" }, { status: 403 });
     }
 
-    const cookieStore = await cookies();
-
-    cookieStore.set("food-project-token", result.data.token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
+    cookieStore.set(ACCESS_COOKIE, result.data.accessToken, {
+      ...sessionCookieOptions,
       maxAge: 15 * 60,
+    });
+    cookieStore.set(REFRESH_COOKIE, result.data.refreshToken, {
+      ...sessionCookieOptions,
+      maxAge: 7 * 24 * 60 * 60,
     });
 
     return NextResponse.json({
       success: true,
       data: {
-        user: result.data.user,
+        user: { id: result.data.user.id, role: result.data.user.role },
       },
     });
   } catch {
