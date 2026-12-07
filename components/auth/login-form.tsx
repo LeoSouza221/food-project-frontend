@@ -43,7 +43,7 @@ const LoginForm = () => {
         return;
       }
 
-      router.replace("/admin/products");
+      router.replace("/admin");
       router.refresh();
     } catch {
       setErrorMessage("Erro ao realizar login");

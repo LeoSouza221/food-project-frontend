@@ -15,5 +15,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Admin login stores `data.accessToken` and `data.refreshToken` in HttpOnly cookies. Refresh rotates tokens; the browser serializes auth and authenticated requests with Web Locks across tabs, and does not refresh without them. The backend session expires seven days after login regardless of rotation. The backend's per-IP auth rate limit is shared by requests from the Next.js server. Logout revokes the refresh token but not an already-issued access JWT.
 - Backend product and category reads require authentication; do not expose them publicly through a privileged proxy.
 - The backend calculates the delivery fee during checkout and currently provides no fee preview endpoint.
+- The admin dashboard derives its totals and five most recent orders from the backend's unpaginated order and product lists. In-progress means confirmed, preparing, or ready.
 - Preserve the existing `features/` domain organization and use the installed Next.js documentation when implementing changes.
 - Run `npm test`, `npm run lint`, and `npm run build` in the frontend when validating changes.

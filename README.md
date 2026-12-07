@@ -6,6 +6,7 @@ Interface web do Food Project, construída com Next.js e React. O frontend atual
 
 - Tela de login administrativo em `/admin/login`.
 - Área administrativa protegida por verificação do usuário e do papel `admin`.
+- Dashboard em `/admin` com contagens de pedidos e produtos e os cinco pedidos mais recentes.
 - Listagem e criação de produtos em `/admin/products`.
 - Categorias carregadas do backend para apoiar o cadastro de produtos.
 - Route handlers Next.js fazem a comunicação servidor-servidor com a API e guardam os tokens em cookies `HttpOnly`.
@@ -56,7 +57,7 @@ npm test
 
 Os testes Vitest incluem a validação dos contratos de login, renovação e logout administrativos, sem exigir conexão com o backend.
 
-Para validar o fluxo manualmente, inicie o backend e o frontend, acesse `/admin/login` e autentique-se com uma conta administrativa existente. Uma conta de cliente deve receber acesso negado; credenciais inválidas devem exibir erro. Aguarde 15 minutos e recarregue o painel em duas abas: a sessão deve ser renovada sem novo login. Clique em **Sair** e confirme que o painel exige autenticação.
+Para validar o fluxo manualmente, inicie o backend e o frontend, acesse `/admin/login` e autentique-se com uma conta administrativa existente. Confira em `/admin` os totais e pedidos recentes contra os dados da API; o contador em andamento inclui pedidos confirmados, em preparo e prontos. Sem pedidos, o painel mostra o estado vazio. Uma conta de cliente deve receber acesso negado; credenciais inválidas devem exibir erro. Aguarde 15 minutos e recarregue o painel em duas abas: a sessão deve ser renovada sem novo login. Clique em **Sair** e confirme que o painel exige autenticação.
 
 ## Estrutura
 
@@ -64,7 +65,7 @@ Para validar o fluxo manualmente, inicie o backend e o frontend, acesse `/admin/
 app/
 ├── (auth)/admin/login/
 ├── admin/
-├── api/                 # proxy para autenticação, produtos e categorias
+├── api/                 # proxy para autenticação, produtos, categorias e pedidos
 └── layout.tsx
 components/
 ├── auth/
@@ -72,6 +73,8 @@ components/
 └── ui/
 features/
 ├── categories/
+├── dashboard/
+├── orders/
 └── products/
 lib/
 └── dal.ts               # leitura server-side do usuário autenticado
@@ -87,10 +90,11 @@ As páginas administrativas usam a camada `features/` para componentes, hooks e 
 - A leitura de produtos e categorias exige autenticação no backend. Um catálogo público depende de suporte explícito na API; não deve ser exposto usando credenciais privilegiadas no proxy.
 - O carrinho e os pedidos já existem no backend. O checkout calcula a taxa de entrega e o total no servidor, mas não há endpoint para consultar a taxa antes de criar o pedido.
 - Pedidos incluem `userId`, mas não os dados do cliente; o administrador pode consultá-los pela API de usuários.
+- O dashboard consulta as listas completas de pedidos e produtos: a API atual não oferece paginação nem endpoint de indicadores. Os horários são exibidos no fuso de Brasília.
 
 ## Próximos passos
 
-- Finalizar dashboard, catálogo administrativo, categorias, pedidos e consulta de usuários.
+- Finalizar catálogo administrativo, categorias, pedidos e consulta de usuários.
 - Criar uma leitura pública de catálogo no backend e integrá-la ao frontend, preservando as autorizações de escrita.
 - Criar uma prévia de checkout calculada pelo backend antes de implementar o resumo de entrega e total.
 - Criar as interfaces de cliente, carrinho, checkout, pedidos e perfil sobre os contratos do backend.
