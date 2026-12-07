@@ -1,3 +1,5 @@
+import { authenticatedFetch } from "@/lib/client-session";
+
 export interface Product {
   id: string;
   name: string;
@@ -10,7 +12,7 @@ export interface GetProductsResponse {
 }
 
 export async function getProducts(): Promise<GetProductsResponse> {
-  const response = await fetch("/api/products");
+  const response = await authenticatedFetch("/api/products");
 
   if (!response.ok) {
     throw new Error("Erro ao buscar produtos");
@@ -20,7 +22,7 @@ export async function getProducts(): Promise<GetProductsResponse> {
 }
 
 export async function createProduct(product: Omit<Product, "id">): Promise<Product> {
-  const response = await fetch("/api/products", {
+  const response = await authenticatedFetch("/api/products", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

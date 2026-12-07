@@ -24,10 +24,6 @@ export async function GET() {
       cache: "no-store",
     });
 
-    if (response.status === 401) {
-      cookieStore.delete("food-project-token");
-    }
-
     const data: unknown = await response.json();
 
     return NextResponse.json(data, {

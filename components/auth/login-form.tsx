@@ -5,6 +5,7 @@ import { Button } from "../ui/button";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { withSessionLock } from "@/lib/client-session";
 
 const LoginForm = () => {
   const [errorMessage, setErrorMessage] = useState("");
@@ -19,7 +20,7 @@ const LoginForm = () => {
     setIsLoading(true);
 
     try {
-      const result = await fetch("/api/auth/login", {
+      const result = await withSessionLock(() => fetch("/api/auth/login", {
         method: "POST",
         body: JSON.stringify({
           identifier,
@@ -28,7 +29,7 @@ const LoginForm = () => {
         headers: {
           "Content-Type": "application/json",
         },
-      });
+      }));
 
       const data = await result.json();
 

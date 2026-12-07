@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 
 import AdminShell from "@/components/layout/admin-shell";
+import { SessionRecovery } from "@/components/auth/session-recovery";
+import { REFRESH_COOKIE } from "@/lib/auth-session";
 import { getCurrentUser } from "@/lib/dal";
 
 interface AdminContentProps {
@@ -12,7 +15,13 @@ interface AdminContentProps {
 async function AdminContent({ children }: AdminContentProps) {
   const user = await getCurrentUser();
 
-  if (!user || user.role !== "admin") {
+  if (!user) {
+    if ((await cookies()).get(REFRESH_COOKIE)?.value) {
+      return <SessionRecovery />;
+    }
+    redirect("/admin/login");
+  }
+  if (user.role !== "admin") {
     redirect("/admin/login");
   }
 

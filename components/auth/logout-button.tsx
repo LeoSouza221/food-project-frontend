@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { withSessionLock } from "@/lib/client-session";
 
 export function LogoutButton() {
   const [pending, setPending] = useState(false);
@@ -14,10 +15,10 @@ export function LogoutButton() {
   async function logout() {
     setPending(true);
     try {
-      const response = await fetch("/api/auth/logout", {
+      const response = await withSessionLock(() => fetch("/api/auth/logout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-      });
+      }));
       if (!response.ok) {
         toast.error("Não foi possível encerrar a sessão. Tente novamente.");
         return;

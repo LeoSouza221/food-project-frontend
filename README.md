@@ -10,8 +10,9 @@ Interface web do Food Project, construída com Next.js e React. O frontend atual
 - Categorias carregadas do backend para apoiar o cadastro de produtos.
 - Route handlers Next.js fazem a comunicação servidor-servidor com a API e guardam os tokens em cookies `HttpOnly`.
 - Logout administrativo revoga o refresh token no backend e limpa a sessão local.
+- A sessão administrativa é renovada automaticamente quando o token de acesso expira.
 
-O handler de login administrativo usa `data.accessToken` e `data.refreshToken`, conforme a API. A renovação automática ainda não está integrada; o acesso expira após 15 minutos. Ainda não há interface de cliente, carrinho ou checkout.
+O handler de login administrativo usa `data.accessToken` e `data.refreshToken`, conforme a API. O token de acesso expira após 15 minutos; a sessão de refresh tem duração máxima de sete dias no backend. Ainda não há interface de cliente, carrinho ou checkout.
 
 ## Tecnologias
 
@@ -53,9 +54,9 @@ npm run lint
 npm test
 ```
 
-Os testes Vitest incluem a validação dos contratos de login e logout administrativos, sem exigir conexão com o backend.
+Os testes Vitest incluem a validação dos contratos de login, renovação e logout administrativos, sem exigir conexão com o backend.
 
-Para validar o fluxo manualmente, inicie o backend e o frontend, acesse `/admin/login` e autentique-se com uma conta administrativa existente. Uma conta de cliente deve receber acesso negado; credenciais inválidas devem exibir erro. No painel, clique em **Sair** e confirme que o acesso ao painel exige novo login. Se o acesso expirar antes do logout, a página de login permite encerrar a sessão anterior antes de entrar novamente.
+Para validar o fluxo manualmente, inicie o backend e o frontend, acesse `/admin/login` e autentique-se com uma conta administrativa existente. Uma conta de cliente deve receber acesso negado; credenciais inválidas devem exibir erro. Aguarde 15 minutos e recarregue o painel em duas abas: a sessão deve ser renovada sem novo login. Clique em **Sair** e confirme que o painel exige autenticação.
 
 ## Estrutura
 
@@ -80,15 +81,15 @@ As páginas administrativas usam a camada `features/` para componentes, hooks e 
 
 ## Contratos e limitações identificados
 
-- Os cookies de acesso e refresh têm validade máxima de 15 minutos e sete dias, respectivamente. Sem renovação automática, o usuário precisa encerrar a sessão anterior antes de autenticar-se novamente. Se a revogação falhar, os cookies são mantidos para nova tentativa. Sessões criadas antes da integração do refresh token só podem ser encerradas localmente pelo frontend.
-- O logout revoga o refresh token, mas o JWT de acesso já emitido continua válido no backend até expirar. O backend limita as rotas de autenticação pelo IP da conexão e rotaciona os refresh tokens; isso deve ser considerado em chamadas concorrentes e no proxy.
+- A renovação usa Web Locks para coordenar login, logout e requisições autenticadas entre abas da mesma origem; requer navegador compatível e contexto seguro (HTTPS ou localhost). Sem Web Locks, o usuário deve encerrar a sessão e entrar novamente. A rotação não estende o prazo de sete dias da sessão no backend.
+- Se a revogação falhar, os cookies são mantidos para nova tentativa. Sessões criadas antes da integração do refresh token só podem ser encerradas localmente pelo frontend. O logout revoga o refresh token, mas o JWT de acesso já emitido continua válido no backend até expirar.
+- O backend limita todas as rotas de autenticação pelo IP da conexão; quando vários usuários acessam pelo mesmo servidor Next.js, esse limite é compartilhado.
 - A leitura de produtos e categorias exige autenticação no backend. Um catálogo público depende de suporte explícito na API; não deve ser exposto usando credenciais privilegiadas no proxy.
 - O carrinho e os pedidos já existem no backend. O checkout calcula a taxa de entrega e o total no servidor, mas não há endpoint para consultar a taxa antes de criar o pedido.
 - Pedidos incluem `userId`, mas não os dados do cliente; o administrador pode consultá-los pela API de usuários.
 
 ## Próximos passos
 
-- Integrar renovação automática de sessão com segurança, incluindo concorrência.
 - Finalizar dashboard, catálogo administrativo, categorias, pedidos e consulta de usuários.
 - Criar uma leitura pública de catálogo no backend e integrá-la ao frontend, preservando as autorizações de escrita.
 - Criar uma prévia de checkout calculada pelo backend antes de implementar o resumo de entrega e total.
