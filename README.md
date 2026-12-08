@@ -8,6 +8,8 @@ Interface web do Food Project, construída com Next.js e React. O frontend atual
 - Área administrativa protegida por verificação do usuário e do papel `admin`.
 - Dashboard em `/admin` com contagens de pedidos e produtos e os cinco pedidos mais recentes.
 - Listagem e criação de produtos em `/admin/products`.
+- Listagem, criação, edição e exclusão de categorias em `/admin/categories`.
+- A exclusão pede confirmação e explica quando o backend impede remover uma categoria associada a produtos.
 - Categorias carregadas do backend para apoiar o cadastro de produtos.
 - Route handlers Next.js fazem a comunicação servidor-servidor com a API e guardam os tokens em cookies `HttpOnly`.
 - Logout administrativo revoga o refresh token no backend e limpa a sessão local.
@@ -57,14 +59,14 @@ npm test
 
 Os testes Vitest incluem a validação dos contratos de login, renovação e logout administrativos, sem exigir conexão com o backend.
 
-Para validar o fluxo manualmente, inicie o backend e o frontend, acesse `/admin/login` e autentique-se com uma conta administrativa existente. Confira em `/admin` os totais e pedidos recentes contra os dados da API; o contador em andamento inclui pedidos confirmados, em preparo e prontos. Sem pedidos, o painel mostra o estado vazio. Uma conta de cliente deve receber acesso negado; credenciais inválidas devem exibir erro. Aguarde 15 minutos e recarregue o painel em duas abas: a sessão deve ser renovada sem novo login. Clique em **Sair** e confirme que o painel exige autenticação.
+Para validar o fluxo manualmente, inicie o backend e o frontend, acesse `/admin/login` e autentique-se com uma conta administrativa existente. Confira em `/admin` os totais e pedidos recentes contra os dados da API; o contador em andamento inclui pedidos confirmados, em preparo e prontos. Em `/admin/categories`, crie e edite uma categoria; tente excluir uma associada a produtos para conferir a mensagem de conflito. Sem categorias, a tela mostra o estado vazio. Uma conta de cliente deve receber acesso negado; credenciais inválidas devem exibir erro. Aguarde 15 minutos e recarregue o painel em duas abas: a sessão deve ser renovada sem novo login. Clique em **Sair** e confirme que o painel exige autenticação.
 
 ## Estrutura
 
 ```text
 app/
 ├── (auth)/admin/login/
-├── admin/
+├── admin/               # dashboard, catálogo e categorias
 ├── api/                 # proxy para autenticação, produtos, categorias e pedidos
 └── layout.tsx
 components/
@@ -91,10 +93,11 @@ As páginas administrativas usam a camada `features/` para componentes, hooks e 
 - O carrinho e os pedidos já existem no backend. O checkout calcula a taxa de entrega e o total no servidor, mas não há endpoint para consultar a taxa antes de criar o pedido.
 - Pedidos incluem `userId`, mas não os dados do cliente; o administrador pode consultá-los pela API de usuários.
 - O dashboard consulta as listas completas de pedidos e produtos: a API atual não oferece paginação nem endpoint de indicadores. Os horários são exibidos no fuso de Brasília.
+- A exclusão de categorias é recusada pelo backend com `409` enquanto houver produtos associados; a tela mantém a categoria e apresenta a explicação do conflito.
 
 ## Próximos passos
 
-- Finalizar catálogo administrativo, categorias, pedidos e consulta de usuários.
+- Finalizar gerenciamento de produtos, pedidos e consulta de usuários.
 - Criar uma leitura pública de catálogo no backend e integrá-la ao frontend, preservando as autorizações de escrita.
 - Criar uma prévia de checkout calculada pelo backend antes de implementar o resumo de entrega e total.
 - Criar as interfaces de cliente, carrinho, checkout, pedidos e perfil sobre os contratos do backend.
