@@ -5,7 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrders } from "@/features/orders/hooks/use-orders";
 import { useProducts } from "@/features/products/hooks/use-products";
-import { statusLabels, summarizeOrders } from "../summary";
+import { statusLabels } from "@/features/orders/order-status";
+import { summarizeOrders } from "../summary";
 
 const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const date = new Intl.DateTimeFormat("pt-BR", {

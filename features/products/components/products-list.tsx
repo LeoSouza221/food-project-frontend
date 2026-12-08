@@ -14,6 +14,11 @@ import {
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { Pencil, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { toast } from "sonner";
+import { useProductMutations } from "../hooks/use-product-mutations";
+import { ProductRequestError } from "../services/products.service";
 
 function ProductListSkeleton() {
   return (
@@ -48,6 +53,7 @@ function ProductListSkeleton() {
 }
 
 export function ProductList() {
+  const mutations = useProductMutations();
   const {
     data: productsData,
     isPending: isProductsPending,
@@ -86,6 +92,20 @@ export function ProductList() {
     return categoriesMap.get(categoryId) || "Categoria não encontrada";
   };
 
+  const deleteProduct = async (id: string, name: string) => {
+    if (!window.confirm(`Deseja excluir o produto "${name}"?`)) return;
+    try {
+      await mutations.remove.mutateAsync(id);
+      toast.success("Produto excluído com sucesso.");
+    } catch (error) {
+      toast.error(
+        error instanceof ProductRequestError
+          ? error.message
+          : "Não foi possível excluir o produto. Tente novamente.",
+      );
+    }
+  };
+
   if (isError) {
     return (
       <div className="space-y-3">
@@ -108,7 +128,7 @@ export function ProductList() {
   }
 
   if (productsData?.products.length === 0) {
-    return <p>Nenhum produto encontrado.</p>;
+    return <p>Nenhum produto cadastrado.</p>;
   }
 
   return (
@@ -122,6 +142,7 @@ export function ProductList() {
             <TableHead>Nome</TableHead>
             <TableHead>Categoria</TableHead>
             <TableHead>Preço</TableHead>
+            <TableHead className="w-24 text-right">Ações</TableHead>
           </TableRow>
         </TableHeader>
 
@@ -137,11 +158,34 @@ export function ProductList() {
                     currency: "BRL",
                   })}
                 </TableCell>
+                <TableCell>
+                  <div className="flex justify-end gap-1">
+                    <Button
+                      render={<Link href={`/admin/products/${product.id}/edit`} />}
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Editar ${product.name}`}
+                      disabled={mutations.remove.isPending}
+                    >
+                      <Pencil />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="icon"
+                      aria-label={`Excluir ${product.name}`}
+                      disabled={mutations.remove.isPending}
+                      onClick={() => void deleteProduct(product.id, product.name)}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </div>
+                </TableCell>
               </TableRow>
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={3} className="text-center">
+              <TableCell colSpan={4} className="text-center">
                 Nenhum produto corresponde à sua busca.
               </TableCell>
             </TableRow>

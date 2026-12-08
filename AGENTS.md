@@ -17,5 +17,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - The backend calculates the delivery fee during checkout and currently provides no fee preview endpoint.
 - The admin dashboard derives its totals and five most recent orders from the backend's unpaginated order and product lists. In-progress means confirmed, preparing, or ready.
 - Admin category CRUD uses `POST/PATCH/DELETE /categories`; preserve the backend's 409 response when products reference a category and confirm deletion in the UI.
+- Product edits and deletes use `/products/:id`; the backend returns 409 when a product is present in any cart. Keep shared create/edit field validation aligned with the backend constraints.
+- Admin orders use `GET /orders`, `GET /orders/:id`, and `PATCH /orders/:id/status`; use `userId` as the available customer identifier and expose only backend-supported status transitions.
 - Preserve the existing `features/` domain organization and use the installed Next.js documentation when implementing changes.
 - Run `npm test`, `npm run lint`, and `npm run build` in the frontend when validating changes.

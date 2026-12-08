@@ -7,7 +7,8 @@ Interface web do Food Project, construída com Next.js e React. O frontend atual
 - Tela de login administrativo em `/admin/login`.
 - Área administrativa protegida por verificação do usuário e do papel `admin`.
 - Dashboard em `/admin` com contagens de pedidos e produtos e os cinco pedidos mais recentes.
-- Listagem e criação de produtos em `/admin/products`.
+- Listagem, busca, criação, edição e exclusão de produtos em `/admin/products`.
+- Fila administrativa de pedidos em `/admin/orders`, com detalhes e transições de status permitidas pelo backend.
 - Listagem, criação, edição e exclusão de categorias em `/admin/categories`.
 - A exclusão pede confirmação e explica quando o backend impede remover uma categoria associada a produtos.
 - Categorias carregadas do backend para apoiar o cadastro de produtos.
@@ -59,14 +60,14 @@ npm test
 
 Os testes Vitest incluem a validação dos contratos de login, renovação e logout administrativos, sem exigir conexão com o backend.
 
-Para validar o fluxo manualmente, inicie o backend e o frontend, acesse `/admin/login` e autentique-se com uma conta administrativa existente. Confira em `/admin` os totais e pedidos recentes contra os dados da API; o contador em andamento inclui pedidos confirmados, em preparo e prontos. Em `/admin/categories`, crie e edite uma categoria; tente excluir uma associada a produtos para conferir a mensagem de conflito. Sem categorias, a tela mostra o estado vazio. Uma conta de cliente deve receber acesso negado; credenciais inválidas devem exibir erro. Aguarde 15 minutos e recarregue o painel em duas abas: a sessão deve ser renovada sem novo login. Clique em **Sair** e confirme que o painel exige autenticação.
+Para validar o fluxo manualmente, inicie o backend e o frontend e autentique-se em `/admin/login` com uma conta administrativa. Em `/admin/products`, crie um produto, edite seu nome ou preço e exclua-o; tente também excluir um produto que esteja em um carrinho para verificar a mensagem de conflito do backend. Sem categorias, o formulário orienta cadastrá-las primeiro. Em `/admin/orders`, abra um pedido e atualize o status passo a passo; confira que estados terminais não oferecem novas ações. Em `/admin/categories`, crie e edite uma categoria; tente excluir uma associada a produtos para conferir a mensagem de conflito. Confira em `/admin` os totais e pedidos contra a API; em andamento inclui confirmados, em preparo e prontos. Uma conta de cliente deve receber acesso negado; credenciais inválidas devem exibir erro. Aguarde 15 minutos e recarregue o painel em duas abas para testar a renovação. Clique em **Sair** e confirme que o painel exige autenticação.
 
 ## Estrutura
 
 ```text
 app/
 ├── (auth)/admin/login/
-├── admin/               # dashboard, catálogo e categorias
+├── admin/               # dashboard, pedidos, produtos e categorias
 ├── api/                 # proxy para autenticação, produtos, categorias e pedidos
 └── layout.tsx
 components/
@@ -94,10 +95,11 @@ As páginas administrativas usam a camada `features/` para componentes, hooks e 
 - Pedidos incluem `userId`, mas não os dados do cliente; o administrador pode consultá-los pela API de usuários.
 - O dashboard consulta as listas completas de pedidos e produtos: a API atual não oferece paginação nem endpoint de indicadores. Os horários são exibidos no fuso de Brasília.
 - A exclusão de categorias é recusada pelo backend com `409` enquanto houver produtos associados; a tela mantém a categoria e apresenta a explicação do conflito.
+- O backend também recusa com `409` a exclusão de produtos presentes em carrinhos; nome, preço e categoria seguem os limites de validação da API.
 
 ## Próximos passos
 
-- Finalizar gerenciamento de produtos, pedidos e consulta de usuários.
+- Consulta administrativa de usuários (a API atual não oferece detalhes de nome/email nos pedidos).
 - Criar uma leitura pública de catálogo no backend e integrá-la ao frontend, preservando as autorizações de escrita.
 - Criar uma prévia de checkout calculada pelo backend antes de implementar o resumo de entrega e total.
 - Criar as interfaces de cliente, carrinho, checkout, pedidos e perfil sobre os contratos do backend.

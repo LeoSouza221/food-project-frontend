@@ -1,13 +1,4 @@
-import type { Order, OrderStatus } from "../orders/types/order";
-
-export const statusLabels: Record<OrderStatus, string> = {
-  pending: "Aguardando confirmação",
-  confirmed: "Confirmado",
-  preparing: "Em preparo",
-  ready: "Pronto",
-  completed: "Concluído",
-  cancelled: "Cancelado",
-};
+import type { Order } from "../orders/types/order";
 
 export function summarizeOrders(orders: Order[]) {
   return {

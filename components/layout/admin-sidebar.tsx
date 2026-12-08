@@ -1,12 +1,13 @@
 "use client";
 
-import { LayoutDashboard, Package, Tags } from "lucide-react";
+import { ClipboardList, LayoutDashboard, Package, Tags } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/admin", label: "Visão geral", icon: LayoutDashboard },
+  { href: "/admin/orders", label: "Pedidos", icon: ClipboardList },
   { href: "/admin/products", label: "Produtos", icon: Package },
   { href: "/admin/categories", label: "Categorias", icon: Tags },
 ];
