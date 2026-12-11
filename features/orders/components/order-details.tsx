@@ -87,7 +87,13 @@ export function OrderDetails({ id }: { id: string }) {
         <CardContent className="grid gap-6 md:grid-cols-2">
           <section aria-labelledby="order-customer-heading" className="space-y-2">
             <h2 id="order-customer-heading" className="font-semibold">Cliente</h2>
-            <p className="break-all text-sm text-muted-foreground">{order.userId}</p>
+            <Link
+              href={`/admin/users/${order.userId}`}
+              className="break-all text-sm text-primary underline-offset-4 hover:underline"
+            >
+              Consultar cadastro
+            </Link>
+            <p className="break-all text-xs text-muted-foreground">{order.userId}</p>
           </section>
           <section aria-labelledby="order-service-heading" className="space-y-2">
             <h2 id="order-service-heading" className="font-semibold">Tipo de atendimento</h2>

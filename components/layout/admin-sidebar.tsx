@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, LayoutDashboard, Package, Tags } from "lucide-react";
+import { ClipboardList, LayoutDashboard, Package, Tags, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,7 @@ const links = [
   { href: "/admin/orders", label: "Pedidos", icon: ClipboardList },
   { href: "/admin/products", label: "Produtos", icon: Package },
   { href: "/admin/categories", label: "Categorias", icon: Tags },
+  { href: "/admin/users", label: "Usuários", icon: Users },
 ];
 
 export default function AdminSidebar() {
