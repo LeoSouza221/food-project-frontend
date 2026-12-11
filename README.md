@@ -94,7 +94,7 @@ As páginas administrativas usam a camada `features/` para componentes, hooks e 
 - Se a revogação falhar, os cookies são mantidos para nova tentativa. Sessões criadas antes da integração do refresh token só podem ser encerradas localmente pelo frontend. O logout revoga o refresh token, mas o JWT de acesso já emitido continua válido no backend até expirar.
 - O backend limita todas as rotas de autenticação pelo IP da conexão; quando vários usuários acessam pelo mesmo servidor Next.js, esse limite é compartilhado.
 - As listagens `GET /products` e `GET /categories` são públicas no backend; consultas por ID e escritas continuam protegidas. O proxy público não usa credenciais privilegiadas.
-- O carrinho e os pedidos já existem no backend. O checkout calcula a taxa de entrega e o total no servidor, mas não há endpoint para consultar a taxa antes de criar o pedido.
+- O carrinho e os pedidos já existem no backend. `POST /orders/preview` calcula itens, subtotal, taxa e total a partir do carrinho autenticado sem alterá-lo; `POST /orders` recalcula os valores e esvazia o carrinho. A interface de checkout ainda não foi implementada.
 - Pedidos incluem `userId`, mas não os dados do cliente; o administrador pode consultá-los pela API de usuários.
 - O dashboard consulta as listas completas de pedidos e produtos: a API atual não oferece paginação nem endpoint de indicadores. Os horários são exibidos no fuso de Brasília.
 - A consulta de usuários também não é paginada; a API retorna `id`, nome, email, telefone, papel e endereço, sem data de criação.
@@ -103,5 +103,4 @@ As páginas administrativas usam a camada `features/` para componentes, hooks e 
 
 ## Próximos passos
 
-- Criar uma prévia de checkout calculada pelo backend antes de implementar o resumo de entrega e total.
 - Criar login/cadastro de cliente e os fluxos de carrinho, checkout, pedidos e perfil sobre os contratos do backend.

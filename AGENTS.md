@@ -14,7 +14,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Keep backend credentials and tokens server-side; authenticated browser requests go through Next.js Route Handlers.
 - Admin login stores `data.accessToken` and `data.refreshToken` in HttpOnly cookies. Refresh rotates tokens; the browser serializes auth and authenticated requests with Web Locks across tabs, and does not refresh without them. The backend session expires seven days after login regardless of rotation. The backend's per-IP auth rate limit is shared by requests from the Next.js server. Logout revokes the refresh token but not an already-issued access JWT.
 - Backend product and category list reads are public for the storefront; detail reads and all writes remain protected. Public proxies must not use privileged credentials.
-- The backend calculates the delivery fee during checkout and currently provides no fee preview endpoint.
+- The backend exposes authenticated `POST /orders/preview` for admins and customers; it accepts `fulfillmentType`, calculates item and financial totals from the authenticated cart, and does not mutate the cart. `POST /orders` recalculates totals and clears the cart.
 - The admin dashboard derives its totals and five most recent orders from the backend's unpaginated order and product lists. In-progress means confirmed, preparing, or ready.
 - Admin category CRUD uses `POST/PATCH/DELETE /categories`; preserve the backend's 409 response when products reference a category and confirm deletion in the UI.
 - Product edits and deletes use `/products/:id`; the backend returns 409 when a product is present in any cart. Keep shared create/edit field validation aligned with the backend constraints.
