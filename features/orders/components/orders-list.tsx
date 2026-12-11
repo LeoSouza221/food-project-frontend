@@ -21,6 +21,16 @@ const date = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Sao_Paulo",
 });
 
+export function OrdersListLoading() {
+  return (
+    <div aria-label="Carregando pedidos" className="space-y-3">
+      {Array.from({ length: 5 }, (_, index) => (
+        <Skeleton key={index} className="h-12 w-full" />
+      ))}
+    </div>
+  );
+}
+
 export function OrdersList() {
   const orders = useOrders();
 
@@ -34,13 +44,7 @@ export function OrdersList() {
   }
 
   if (orders.isPending) {
-    return (
-      <div aria-label="Carregando pedidos" className="space-y-3">
-        {Array.from({ length: 5 }, (_, index) => (
-          <Skeleton key={index} className="h-12 w-full" />
-        ))}
-      </div>
-    );
+    return <OrdersListLoading />;
   }
 
   if (orders.data.orders.length === 0) {
@@ -72,6 +76,7 @@ export function OrdersList() {
               <TableCell className="text-right">{money.format(order.total)}</TableCell>
               <TableCell>
                 <Button
+                  nativeButton={false}
                   render={<Link href={`/admin/orders/${order.id}`} />}
                   variant="outline"
                   size="sm"

@@ -2,9 +2,11 @@
 import { Card, CardContent } from "../ui/card";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { sessionUserQueryKey } from "@/features/auth/hooks/use-session-user";
 
 type LoginRole = "admin" | "customer";
 
@@ -12,6 +14,7 @@ const LoginForm = ({ role = "admin" }: { role?: LoginRole }) => {
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
 
@@ -58,6 +61,9 @@ const LoginForm = ({ role = "admin" }: { role?: LoginRole }) => {
         return;
       }
 
+      setIdentifier("");
+      setPassword("");
+      await queryClient.invalidateQueries({ queryKey: sessionUserQueryKey });
       router.replace(role === "admin" ? "/admin" : "/");
       router.refresh();
     } catch {

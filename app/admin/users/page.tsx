@@ -1,5 +1,7 @@
 import { UsersList } from "@/features/users/components/users-list";
 
+export const instant = false;
+
 export default function UsersPage() {
   return (
     <section className="space-y-6">

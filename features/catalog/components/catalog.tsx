@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Minus, Plus, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { useAddCartItem } from "@/features/cart/hooks/use-cart-mutations";
 import { useCategories } from "@/features/categories/hooks/use-categories";
+import { useSessionUser } from "@/features/auth/hooks/use-session-user";
 import { useProducts } from "@/features/products/hooks/use-products";
 import Link from "next/link";
 import { filterCatalogProducts } from "../filter-products";
@@ -18,9 +20,11 @@ const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL
 export function Catalog() {
   const products = useProducts();
   const categories = useCategories();
+  const session = useSessionUser();
   const addCartItem = useAddCartItem();
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
 
   const filteredProducts = useMemo(
     () =>
@@ -81,23 +85,53 @@ export function Catalog() {
           <p className="text-lg font-semibold tracking-tight">Food Project</p>
           <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
             <Badge variant="secondary">Cardápio</Badge>
-            <Link
-              className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-              href="/login"
-            >
-              Entrar
-            </Link>
+            {session.isPending ? (
+              <span aria-hidden="true" className="h-9 w-20" />
+            ) : session.isError ? (
+              <div role="alert" className="flex items-center gap-2 text-sm text-destructive">
+                <span>Falha ao verificar sessão.</span>
+                <button
+                  className="underline underline-offset-4"
+                  onClick={() => void session.refetch()}
+                  type="button"
+                >
+                  Tentar novamente
+                </button>
+              </div>
+            ) : session.data ? (
+              <Link
+                aria-label={
+                  session.data.role === "admin"
+                    ? "Abrir área administrativa"
+                    : "Abrir carrinho do cliente"
+                }
+                className="flex size-9 items-center justify-center rounded-full border text-muted-foreground hover:bg-muted hover:text-foreground"
+                href={session.data.role === "admin" ? "/admin" : "/cart"}
+                title="Acessar conta"
+              >
+                <UserRound aria-hidden="true" className="size-5" />
+              </Link>
+            ) : (
+              <>
+                <Link
+                  className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  href="/login"
+                >
+                  Entrar
+                </Link>
+                <Link
+                  className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/80"
+                  href="/register"
+                >
+                  Criar conta
+                </Link>
+              </>
+            )}
             <Link
               className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
               href="/cart"
             >
               Carrinho
-            </Link>
-            <Link
-              className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/80"
-              href="/register"
-            >
-              Criar conta
             </Link>
           </div>
         </div>
@@ -168,21 +202,70 @@ export function Catalog() {
                   <CardTitle className="text-lg">{product.name}</CardTitle>
                 </CardHeader>
                 <CardContent className="mt-auto">
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-lg font-semibold">{money.format(product.price)}</p>
+                    <div
+                      aria-label={`Quantidade de ${product.name}`}
+                      className="flex items-center gap-1"
+                    >
+                      <Button
+                        aria-label={`Diminuir quantidade de ${product.name}`}
+                        disabled={addCartItem.isPending || (quantities[product.id] ?? 1) <= 1}
+                        onClick={() =>
+                          setQuantities((current) => ({
+                            ...current,
+                            [product.id]: Math.max(1, (current[product.id] ?? 1) - 1),
+                          }))
+                        }
+                        size="icon"
+                        type="button"
+                        variant="outline"
+                      >
+                        <Minus aria-hidden="true" />
+                      </Button>
+                      <span aria-live="polite" className="min-w-7 text-center">
+                        {quantities[product.id] ?? 1}
+                      </span>
+                      <Button
+                        aria-label={`Aumentar quantidade de ${product.name}`}
+                        disabled={addCartItem.isPending || (quantities[product.id] ?? 1) >= 99}
+                        onClick={() =>
+                          setQuantities((current) => ({
+                            ...current,
+                            [product.id]: Math.min(99, (current[product.id] ?? 1) + 1),
+                          }))
+                        }
+                        size="icon"
+                        type="button"
+                        variant="outline"
+                      >
+                        <Plus aria-hidden="true" />
+                      </Button>
+                    </div>
                     <Button
                       disabled={addCartItem.isPending}
-                      onClick={() =>
-                        addCartItem.mutate(product.id, {
-                          onSuccess: () => toast.success(`${product.name} adicionado ao carrinho.`),
-                          onError: (error) =>
-                            toast.error(
-                              error instanceof Error
-                                ? error.message
-                                : "Não foi possível adicionar ao carrinho.",
-                            ),
-                        })
-                      }
+                      onClick={() => {
+                        const quantity = quantities[product.id] ?? 1;
+                        addCartItem.mutate(
+                          { productId: product.id, quantity },
+                          {
+                            onSuccess: () => {
+                              setQuantities((current) => ({ ...current, [product.id]: 1 }));
+                              toast.success(
+                                quantity === 1
+                                  ? `${product.name} adicionado ao carrinho.`
+                                  : `${quantity} unidades de ${product.name} adicionadas ao carrinho.`,
+                              );
+                            },
+                            onError: (error) =>
+                              toast.error(
+                                error instanceof Error
+                                  ? error.message
+                                  : "Não foi possível adicionar ao carrinho.",
+                              ),
+                          },
+                        );
+                      }}
                       type="button"
                     >
                       Adicionar

@@ -1,5 +1,7 @@
 import { Dashboard } from "@/features/dashboard/components/dashboard";
 
+export const instant = false;
+
 export default function AdminPage() {
   return (
     <section className="space-y-6">

@@ -95,6 +95,7 @@ export function UsersList() {
                   <TableCell>{roleLabels[user.role]}</TableCell>
                   <TableCell>
                     <Button
+                      nativeButton={false}
                       render={<Link href={`/admin/users/${user.id}`} />}
                       size="sm"
                       variant="outline"

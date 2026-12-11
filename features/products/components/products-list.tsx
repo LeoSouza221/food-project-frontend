@@ -161,6 +161,7 @@ export function ProductList() {
                 <TableCell>
                   <div className="flex justify-end gap-1">
                     <Button
+                      nativeButton={false}
                       render={<Link href={`/admin/products/${product.id}/edit`} />}
                       variant="ghost"
                       size="icon"

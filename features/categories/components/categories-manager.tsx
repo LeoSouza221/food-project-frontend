@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -19,8 +18,10 @@ import {
 import { useCategories } from "../hooks/use-categories";
 import { useCategoryMutations } from "../hooks/use-category-mutations";
 import { CategoryRequestError } from "../services/categories.service";
-
-const MAX_CATEGORY_NAME_LENGTH = 100;
+import {
+  MAX_CATEGORY_NAME_LENGTH,
+  validateCategoryName,
+} from "../validation";
 
 function getErrorMessage(error: unknown) {
   return error instanceof CategoryRequestError
@@ -31,66 +32,38 @@ function getErrorMessage(error: unknown) {
 export function CategoriesManager() {
   const categories = useCategories();
   const mutations = useCategoryMutations();
-  const [name, setName] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingName, setEditingName] = useState("");
-  const [formError, setFormError] = useState("");
-  const mutationPending =
-    mutations.create.isPending || mutations.update.isPending || mutations.remove.isPending;
-
-  function validateName(value: string) {
-    const trimmed = value.trim();
-    if (!trimmed) return "Informe o nome da categoria.";
-    if (Array.from(trimmed).length > MAX_CATEGORY_NAME_LENGTH) {
-      return `O nome deve ter no máximo ${MAX_CATEGORY_NAME_LENGTH} caracteres.`;
-    }
-    return null;
-  }
-
-  async function submitCreate(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const error = validateName(name);
-    if (error) {
-      setFormError(error);
-      return;
-    }
-    setFormError("");
-    try {
-      await mutations.create.mutateAsync(name.trim());
-      setName("");
-      toast.success("Categoria criada com sucesso.");
-    } catch (error) {
-      setFormError(getErrorMessage(error));
-    }
-  }
+  const [editError, setEditError] = useState("");
+  const mutationPending = mutations.update.isPending || mutations.remove.isPending;
 
   async function submitUpdate(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (editingId === null) return;
-    const error = validateName(editingName);
+    const error = validateCategoryName(editingName);
     if (error) {
-      setFormError(error);
+      setEditError(error);
       return;
     }
-    setFormError("");
+    setEditError("");
     try {
       await mutations.update.mutateAsync({ id: editingId, name: editingName.trim() });
       setEditingId(null);
       setEditingName("");
       toast.success("Categoria atualizada com sucesso.");
     } catch (error) {
-      setFormError(getErrorMessage(error));
+      setEditError(getErrorMessage(error));
     }
   }
 
   async function removeCategory(id: number, categoryName: string) {
     if (!window.confirm(`Deseja excluir a categoria "${categoryName}"?`)) return;
-    setFormError("");
+    setEditError("");
     try {
       await mutations.remove.mutateAsync(id);
       toast.success("Categoria excluída com sucesso.");
     } catch (error) {
-      setFormError(getErrorMessage(error));
+      toast.error(getErrorMessage(error));
     }
   }
 
@@ -115,37 +88,10 @@ export function CategoriesManager() {
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardContent>
-          <form onSubmit={submitCreate} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="flex-1 space-y-2">
-              <Label htmlFor="new-category-name">Nome da categoria</Label>
-              <Input
-                id="new-category-name"
-                name="name"
-                value={name}
-                maxLength={MAX_CATEGORY_NAME_LENGTH}
-                onChange={(event) => {
-                  setName(event.target.value);
-                  setFormError("");
-                }}
-                placeholder="Ex.: Bebidas"
-                required
-              />
-            </div>
-            <Button type="submit" disabled={mutationPending}>
-              <Plus />
-              Criar categoria
-            </Button>
-          </form>
-          {formError && <p role="alert" className="mt-3 text-sm text-destructive">{formError}</p>}
-        </CardContent>
-      </Card>
-
       {categories.data.categories.length === 0 ? (
         <Card>
           <CardContent className="py-8 text-center text-muted-foreground">
-            Nenhuma categoria cadastrada. Crie uma categoria para organizar os produtos.
+            Nenhuma categoria cadastrada. Use “Nova categoria” para organizar os produtos.
           </CardContent>
         </Card>
       ) : (
@@ -172,7 +118,7 @@ export function CategoriesManager() {
                         maxLength={MAX_CATEGORY_NAME_LENGTH}
                         onChange={(event) => {
                           setEditingName(event.target.value);
-                          setFormError("");
+                          setEditError("");
                         }}
                         required
                         autoFocus
@@ -186,7 +132,7 @@ export function CategoriesManager() {
                         disabled={mutationPending}
                         onClick={() => {
                           setEditingId(null);
-                          setFormError("");
+                          setEditError("");
                         }}
                       >
                         <X />
@@ -195,8 +141,8 @@ export function CategoriesManager() {
                   ) : (
                     category.name
                   )}
-                  {formError && editingId === category.id && (
-                    <p role="alert" className="mt-2 text-sm text-destructive">{formError}</p>
+                  {editError && editingId === category.id && (
+                    <p role="alert" className="mt-2 text-sm text-destructive">{editError}</p>
                   )}
                 </TableCell>
                 <TableCell>
@@ -211,7 +157,7 @@ export function CategoriesManager() {
                         onClick={() => {
                           setEditingId(category.id);
                           setEditingName(category.name);
-                          setFormError("");
+                          setEditError("");
                         }}
                       >
                         <Pencil />

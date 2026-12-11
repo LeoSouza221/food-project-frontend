@@ -4,6 +4,8 @@ interface ProductEditPageProps {
   params: Promise<{ id: string }>;
 }
 
+export const instant = false;
+
 export default async function ProductEditPage({ params }: ProductEditPageProps) {
   const { id } = await params;
   return (

@@ -43,6 +43,22 @@ describe("cart service", () => {
     );
   });
 
+  it("adds the selected product quantity", async () => {
+    const cart = { items: [], total: 0 };
+    authenticatedFetch.mockResolvedValue(Response.json({ cart }));
+
+    await expect(addCartItem("product-id", 4)).resolves.toEqual(cart);
+
+    expect(authenticatedFetch).toHaveBeenCalledWith(
+      "/api/cart/items",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ productId: "product-id", quantity: 4 }),
+      }),
+      "/login",
+    );
+  });
+
   it("surfaces the backend quantity limit as a typed request error", async () => {
     authenticatedFetch.mockResolvedValue(
       Response.json({ error: "Cart item quantity limit exceeded" }, { status: 409 }),

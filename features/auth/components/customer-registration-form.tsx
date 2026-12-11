@@ -91,6 +91,7 @@ export function CustomerRegistrationForm() {
       });
 
       if (response.status === 201) {
+        setValues(emptyValues);
         setRegistered(true);
         return;
       }

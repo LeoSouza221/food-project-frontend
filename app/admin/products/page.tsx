@@ -2,6 +2,8 @@ import { Button } from "@/components/ui/button";
 import { ProductList } from "@/features/products/components/products-list";
 import Link from "next/link";
 
+export const instant = false;
+
 export default function ProductsPage() {
   return (
     <section className="space-y-6">
@@ -11,9 +13,13 @@ export default function ProductsPage() {
 
           <p className="text-muted-foreground">Gerencie os produtos do seu restaurante.</p>
         </div>
-        <Link className="ml-auto" href="/admin/products/create-product">
-          <Button>Adicionar Produto</Button>
-        </Link>
+        <Button
+          className="ml-auto"
+          nativeButton={false}
+          render={<Link href="/admin/products/create-product" />}
+        >
+          Adicionar Produto
+        </Button>
       </div>
 
       <ProductList />

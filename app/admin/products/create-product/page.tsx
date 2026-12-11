@@ -1,5 +1,7 @@
 import { ProductCreate } from "@/features/products/components/product-create";
 
+export const instant = false;
+
 export default function CreateProductPage() {
   return (
     <section className="space-y-6">

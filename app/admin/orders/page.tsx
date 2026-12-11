@@ -1,5 +1,7 @@
 import { OrdersList } from "@/features/orders/components/orders-list";
 
+export const instant = false;
+
 export default function OrdersPage() {
   return (
     <section className="space-y-6">

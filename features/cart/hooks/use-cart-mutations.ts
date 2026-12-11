@@ -21,7 +21,10 @@ function useCartMutation<TInput>(mutationFn: (input: TInput) => Promise<Cart>) {
 }
 
 export function useAddCartItem() {
-  return useCartMutation((productId: string) => addCartItem(productId));
+  return useCartMutation(
+    ({ productId, quantity }: { productId: string; quantity: number }) =>
+      addCartItem(productId, quantity),
+  );
 }
 
 export function useUpdateCartItem() {

@@ -1,5 +1,7 @@
 import { OrderDetails } from "@/features/orders/components/order-details";
 
+export const instant = false;
+
 export default async function OrderDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return (

@@ -10,13 +10,16 @@ Interface web do Food Project, construída com Next.js e React. O frontend ofere
 - Carrinho do cliente em `/cart`, persistido pelo backend por usuário.
 - Checkout em `/checkout`, com retirada ou entrega e prévia de valores calculada pelo backend.
 - Área administrativa protegida por verificação do usuário e do papel `admin`.
+- As páginas administrativas validam a sessão no servidor antes de renderizar; a navegação instantânea do Next fica desabilitada para esses segmentos protegidos.
 - Dashboard em `/admin` com contagens de pedidos e produtos e os cinco pedidos mais recentes.
 - Listagem, busca, criação, edição e exclusão de produtos em `/admin/products`.
 - Fila administrativa de pedidos em `/admin/orders`, com detalhes e transições de status permitidas pelo backend.
 - Consulta administrativa de usuários em `/admin/users`, com busca e detalhes de contato/endereço.
 - Listagem, criação, edição e exclusão de categorias em `/admin/categories`.
+- Criação de categorias em tela dedicada em `/admin/categories/create-category`, seguindo o fluxo de criação de produtos.
 - A exclusão pede confirmação e explica quando o backend impede remover uma categoria associada a produtos.
 - Categorias carregadas do backend para apoiar o cadastro de produtos.
+- No catálogo, a sessão autenticada substitui os links de login/cadastro por um ícone de usuário; os cards permitem escolher a quantidade a adicionar ao carrinho.
 - Route handlers Next.js fazem a comunicação servidor-servidor com a API e guardam os tokens em cookies `HttpOnly`.
 - Logout revoga o refresh token no backend e limpa a sessão local.
 - A sessão administrativa é renovada automaticamente quando o token de acesso expira.
@@ -67,7 +70,7 @@ Os testes Vitest validam os contratos de autenticação, os proxies de carrinho 
 
 Para validar o fluxo manualmente, inicie o backend e o frontend e abra `/` sem autenticação; confira a busca, o filtro e os links para entrar e criar conta. Em `/register`, cadastre um cliente com endereço, telefone e senha válidos; confirme que email ou telefone duplicado e dados inválidos exibem erro. Entre em `/login` usando email ou telefone e a senha cadastrada. Uma conta de administrador não deve ser aceita nesse formulário. Encerre a sessão anterior antes de trocar entre contas. No catálogo, adicione produtos, abra `/cart`, altere quantidades e remova itens. Em `/checkout`, teste retirada e entrega, confira que a taxa e os totais vêm da prévia do backend e confirme o pedido.
 
-Autentique-se em `/admin/login` com uma conta administrativa. Em `/admin/products`, crie um produto, edite seu nome ou preço e exclua-o; tente também excluir um produto que esteja em um carrinho para verificar a mensagem de conflito do backend. Sem categorias, o formulário orienta cadastrá-las primeiro. Em `/admin/orders`, abra um pedido e atualize o status passo a passo; confira que estados terminais não oferecem novas ações. A partir do detalhe do pedido, consulte o cadastro do cliente em `/admin/users`. Pesquise usuários por nome, email ou telefone e confira o endereço no detalhe. Em `/admin/categories`, crie e edite uma categoria; tente excluir uma associada a produtos para conferir a mensagem de conflito. Confira em `/admin` os totais e pedidos contra a API; em andamento inclui confirmados, em preparo e prontos. Uma conta de cliente deve receber acesso negado; credenciais inválidas devem exibir erro. Aguarde 15 minutos e recarregue o painel em duas abas para testar a renovação. Clique em **Sair** e confirme que o painel exige autenticação.
+Autentique-se em `/admin/login` com uma conta administrativa. Em `/admin/products`, crie um produto, edite seu nome ou preço e exclua-o; tente também excluir um produto que esteja em um carrinho para verificar a mensagem de conflito do backend. Sem categorias, o formulário orienta cadastrá-las primeiro. Em `/admin/orders`, abra um pedido e atualize o status passo a passo; confira que estados terminais não oferecem novas ações. A partir do detalhe do pedido, consulte o cadastro do cliente em `/admin/users`. Pesquise usuários por nome, email ou telefone e confira o endereço no detalhe. Em `/admin/categories`, use **Nova categoria** para abrir `/admin/categories/create-category`, edite uma categoria e tente excluir uma associada a produtos para conferir a mensagem de conflito. Confira em `/admin` os totais e pedidos contra a API; em andamento inclui confirmados, em preparo e prontos. Uma conta de cliente deve receber acesso negado; credenciais inválidas devem exibir erro. Aguarde 15 minutos e recarregue o painel em duas abas para testar a renovação. Clique em **Sair** e confirme que o painel exige autenticação.
 
 ## Estrutura
 
@@ -95,6 +98,8 @@ lib/
 ```
 
 As páginas administrativas usam a camada `features/` para componentes, hooks e serviços; os endpoints em `app/api/` encaminham as chamadas ao backend sem expor o token ao código cliente.
+
+Para novos fluxos administrativos, mantenha a criação em uma tela dedicada, limpe os campos somente após a confirmação da API e apresente feedback de sucesso após criar ou excluir.
 
 ## Contratos e limitações identificados
 

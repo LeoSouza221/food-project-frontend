@@ -8,6 +8,8 @@ import { SessionRecovery } from "@/components/auth/session-recovery";
 import { REFRESH_COOKIE } from "@/lib/auth-session";
 import { getCurrentUser } from "@/lib/dal";
 
+export const instant = false;
+
 interface AdminContentProps {
   children: ReactNode;
 }

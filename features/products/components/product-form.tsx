@@ -56,6 +56,11 @@ export function ProductForm({
     setError("");
     try {
       await onSubmit({ name: trimmedName, price: numericPrice, category: numericCategory });
+      if (!initialProduct) {
+        setName("");
+        setPrice("");
+        setCategory("");
+      }
     } catch (reason) {
       setError(
         reason instanceof ProductRequestError
@@ -107,35 +112,37 @@ export function ProductForm({
               onChange={(event) => setName(event.target.value)}
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="product-category">Categoria</Label>
-            <select
-              id="product-category"
-              name="category"
-              value={category}
-              required
-              onChange={(event) => setCategory(event.target.value)}
-              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-lg border px-3 text-sm focus-visible:ring-3"
-            >
-              <option value="" disabled>Selecione uma categoria</option>
-              {categories.data.categories.map((item) => (
-                <option key={item.id} value={item.id}>{item.name}</option>
-              ))}
-            </select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="product-price">Preço (R$)</Label>
-            <Input
-              id="product-price"
-              name="price"
-              type="number"
-              min="0.01"
-              max="99999999.99"
-              step="0.01"
-              value={price}
-              required
-              onChange={(event) => setPrice(event.target.value)}
-            />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="product-category">Categoria</Label>
+              <select
+                id="product-category"
+                name="category"
+                value={category}
+                required
+                onChange={(event) => setCategory(event.target.value)}
+                className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-lg border px-3 text-sm focus-visible:ring-3"
+              >
+                <option value="" disabled>Selecione uma categoria</option>
+                {categories.data.categories.map((item) => (
+                  <option key={item.id} value={item.id}>{item.name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="product-price">Preço (R$)</Label>
+              <Input
+                id="product-price"
+                name="price"
+                type="number"
+                min="0.01"
+                max="99999999.99"
+                step="0.01"
+                value={price}
+                required
+                onChange={(event) => setPrice(event.target.value)}
+              />
+            </div>
           </div>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <Button type="submit" disabled={pending}>

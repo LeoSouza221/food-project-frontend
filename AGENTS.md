@@ -20,8 +20,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - The backend exposes authenticated `POST /orders/preview` for admins and customers; it accepts `fulfillmentType`, calculates item and financial totals from the authenticated cart, and does not mutate the cart. `POST /orders` recalculates totals and clears the cart.
 - The admin dashboard derives its totals and five most recent orders from the backend's unpaginated order and product lists. In-progress means confirmed, preparing, or ready.
 - Admin category CRUD uses `POST/PATCH/DELETE /categories`; preserve the backend's 409 response when products reference a category and confirm deletion in the UI.
+- Admin pages opt out of Next instant-navigation validation because the shared layout checks the HttpOnly session and may redirect before a protected page can render; keep authorization in the server layout.
 - Product edits and deletes use `/products/:id`; the backend returns 409 when a product is present in any cart. Keep shared create/edit field validation aligned with the backend constraints.
 - Admin orders use `GET /orders`, `GET /orders/:id`, and `PATCH /orders/:id/status`; use `userId` as the available customer identifier and expose only backend-supported status transitions.
 - Admin user consultation uses `GET /users` and `GET /users/:id`; both require backend authorization, and the returned user shape includes contact details and address but no creation timestamp or pagination metadata.
 - Preserve the existing `features/` domain organization and use the installed Next.js documentation when implementing changes.
+- Keep admin create flows on dedicated pages instead of embedding create forms in management lists; reset form state only after the operation succeeds and show success feedback for create/delete actions.
 - Run `npm test`, `npm run lint`, and `npm run build` in the frontend when validating changes.

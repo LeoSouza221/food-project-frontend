@@ -86,7 +86,12 @@ export function CheckoutPage() {
         : { fulfillmentType, ...shared };
 
     createOrderMutation.mutate(input, {
-      onSuccess: setCreatedOrder,
+      onSuccess: (order) => {
+        setAddress(emptyAddress);
+        setNotes("");
+        setFulfillmentType("pickup");
+        setCreatedOrder(order);
+      },
     });
   }
 
