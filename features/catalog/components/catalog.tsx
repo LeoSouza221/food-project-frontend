@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCategories } from "@/features/categories/hooks/use-categories";
 import { useProducts } from "@/features/products/hooks/use-products";
+import Link from "next/link";
 import { filterCatalogProducts } from "../filter-products";
 
 const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -75,7 +76,21 @@ export function Catalog() {
       <header className="border-b bg-background">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
           <p className="text-lg font-semibold tracking-tight">Food Project</p>
-          <Badge variant="secondary">Cardápio</Badge>
+          <div className="flex items-center gap-3">
+            <Badge variant="secondary">Cardápio</Badge>
+            <Link
+              className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              href="/login"
+            >
+              Entrar
+            </Link>
+            <Link
+              className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/80"
+              href="/register"
+            >
+              Criar conta
+            </Link>
+          </div>
         </div>
       </header>
 

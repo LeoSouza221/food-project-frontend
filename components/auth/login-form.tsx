@@ -6,7 +6,9 @@ import { Button } from "../ui/button";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-const LoginForm = () => {
+type LoginRole = "admin" | "customer";
+
+const LoginForm = ({ role = "admin" }: { role?: LoginRole }) => {
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -19,7 +21,9 @@ const LoginForm = () => {
     setIsLoading(true);
 
     try {
-      const result = await fetch("/api/auth/login", {
+      const result = await fetch(
+        role === "admin" ? "/api/auth/login" : "/api/auth/customer-login",
+        {
         method: "POST",
         body: JSON.stringify({
           identifier,
@@ -28,21 +32,33 @@ const LoginForm = () => {
         headers: {
           "Content-Type": "application/json",
         },
-      });
+        },
+      );
 
-      const data = await result.json();
+      const data: unknown = await result.json();
 
       if (!result.ok) {
         const messages: Record<number, string> = {
           401: "Email, telefone ou senha inválidos.",
-          403: "Acesso permitido apenas para administradores.",
+          403:
+            role === "admin"
+              ? "Acesso permitido apenas para administradores."
+              : "Acesso permitido apenas para clientes.",
+          409: "Encerre a sessão anterior antes de entrar novamente.",
           429: "Muitas tentativas. Aguarde e tente novamente.",
         };
-        setErrorMessage(messages[result.status] || data.error || "Erro ao realizar login");
+        const backendError =
+          typeof data === "object" &&
+          data !== null &&
+          "error" in data &&
+          typeof data.error === "string"
+            ? data.error
+            : undefined;
+        setErrorMessage(messages[result.status] || backendError || "Erro ao realizar login");
         return;
       }
 
-      router.replace("/admin");
+      router.replace(role === "admin" ? "/admin" : "/");
       router.refresh();
     } catch {
       setErrorMessage("Erro ao realizar login");
@@ -58,7 +74,7 @@ const LoginForm = () => {
           <Input
             name="identifier"
             type="text"
-            placeholder="Email ou Telefone"
+            placeholder="Email ou telefone"
             className="h-10 border border-gray-300 rounded p-2"
             value={identifier}
             required
@@ -71,7 +87,7 @@ const LoginForm = () => {
           <Input
             name="password"
             type="password"
-            placeholder="Password"
+            placeholder="Senha"
             className="h-10 border border-gray-300 rounded p-2"
             value={password}
             required
@@ -81,14 +97,18 @@ const LoginForm = () => {
               setErrorMessage("");
             }}
           />
-          <div className="text-red-500 text-sm">{errorMessage}</div>
+          {errorMessage && (
+            <p className="text-sm text-destructive" role="alert">
+              {errorMessage}
+            </p>
+          )}
           <div className="h-1 border-b border-gray-300"></div>
           <Button
             type="submit"
             className="h-10 bg-blue-500 text-white rounded p-2 w-full"
             disabled={isLoading}
           >
-            {isLoading ? "Loading..." : "Login"}
+            {isLoading ? "Entrando..." : role === "admin" ? "Entrar como administrador" : "Entrar"}
           </Button>
         </form>
       </CardContent>

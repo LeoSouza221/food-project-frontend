@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { withSessionLock } from "@/lib/client-session";
 
-export function LogoutButton() {
+export function LogoutButton({ redirectTo = "/admin/login" }: { redirectTo?: string }) {
   const [pending, setPending] = useState(false);
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -25,7 +25,7 @@ export function LogoutButton() {
       }
       const result: { revoked: boolean } = await response.json();
       queryClient.clear();
-      router.replace("/admin/login");
+      router.replace(redirectTo);
       router.refresh();
       if (!result.revoked) {
         toast.warning("Sessão local encerrada, mas não foi possível revogá-la no servidor.");
