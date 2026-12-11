@@ -11,8 +11,7 @@ export class CategoryRequestError extends Error {
   }
 }
 
-async function categoryRequest<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await authenticatedFetch(url, init);
+async function readCategoryResponse<T>(response: Response): Promise<T> {
   if (response.ok) return response.json() as Promise<T>;
 
   const data: unknown = await response.json();
@@ -30,8 +29,12 @@ async function categoryRequest<T>(url: string, init?: RequestInit): Promise<T> {
   throw new CategoryRequestError(message, response.status);
 }
 
+async function categoryRequest<T>(url: string, init?: RequestInit): Promise<T> {
+  return readCategoryResponse(await authenticatedFetch(url, init));
+}
+
 export async function getCategories(): Promise<GetCategoriesResponse> {
-  return categoryRequest<GetCategoriesResponse>("/api/categories");
+  return readCategoryResponse(await fetch("/api/categories", { cache: "no-store" }));
 }
 
 export async function createCategory(name: string): Promise<Category> {

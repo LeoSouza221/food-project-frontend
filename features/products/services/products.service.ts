@@ -21,8 +21,7 @@ export class ProductRequestError extends Error {
   }
 }
 
-async function productRequest<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await authenticatedFetch(url, init);
+async function readProductResponse<T>(response: Response): Promise<T> {
   const data: unknown = await response.json();
   if (response.ok) return data as T;
 
@@ -42,8 +41,14 @@ async function productRequest<T>(url: string, init?: RequestInit): Promise<T> {
   throw new ProductRequestError(message, response.status);
 }
 
+async function productRequest<T>(url: string, init?: RequestInit): Promise<T> {
+  return readProductResponse(await authenticatedFetch(url, init));
+}
+
 export async function getProducts(): Promise<GetProductsResponse> {
-  return productRequest<GetProductsResponse>("/api/products");
+  return readProductResponse(
+    await fetch("/api/products", { cache: "no-store" }),
+  );
 }
 
 export async function getProduct(id: string): Promise<Product> {

@@ -18,8 +18,8 @@ afterEach(() => {
 });
 
 describe("/api/categories", () => {
-  it("lists categories using the HttpOnly access cookie", async () => {
-    cookieGet.mockReturnValue({ value: "access-token" });
+  it("lists categories publicly without forwarding an access token", async () => {
+    cookieGet.mockReturnValue(undefined);
     const fetchMock = vi.fn().mockResolvedValue(Response.json({ categories: [] }));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -27,7 +27,7 @@ describe("/api/categories", () => {
 
     expect(fetchMock).toHaveBeenCalledWith(
       "http://backend.test/categories",
-      expect.objectContaining({ headers: { Authorization: "Bearer access-token" } }),
+      expect.objectContaining({ cache: "no-store" }),
     );
     expect(response.status).toBe(200);
   });
