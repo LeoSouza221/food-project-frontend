@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "sonner";
+import { useAddCartItem } from "@/features/cart/hooks/use-cart-mutations";
 import { useCategories } from "@/features/categories/hooks/use-categories";
 import { useProducts } from "@/features/products/hooks/use-products";
 import Link from "next/link";
@@ -16,6 +18,7 @@ const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL
 export function Catalog() {
   const products = useProducts();
   const categories = useCategories();
+  const addCartItem = useAddCartItem();
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
 
@@ -76,13 +79,19 @@ export function Catalog() {
       <header className="border-b bg-background">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
           <p className="text-lg font-semibold tracking-tight">Food Project</p>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
             <Badge variant="secondary">Cardápio</Badge>
             <Link
               className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
               href="/login"
             >
               Entrar
+            </Link>
+            <Link
+              className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              href="/cart"
+            >
+              Carrinho
             </Link>
             <Link
               className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/80"
@@ -159,7 +168,26 @@ export function Catalog() {
                   <CardTitle className="text-lg">{product.name}</CardTitle>
                 </CardHeader>
                 <CardContent className="mt-auto">
-                  <p className="text-lg font-semibold">{money.format(product.price)}</p>
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-lg font-semibold">{money.format(product.price)}</p>
+                    <Button
+                      disabled={addCartItem.isPending}
+                      onClick={() =>
+                        addCartItem.mutate(product.id, {
+                          onSuccess: () => toast.success(`${product.name} adicionado ao carrinho.`),
+                          onError: (error) =>
+                            toast.error(
+                              error instanceof Error
+                                ? error.message
+                                : "Não foi possível adicionar ao carrinho.",
+                            ),
+                        })
+                      }
+                      type="button"
+                    >
+                      Adicionar
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}

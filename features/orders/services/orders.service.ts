@@ -1,5 +1,12 @@
 import { authenticatedFetch } from "@/lib/client-session";
-import type { GetOrdersResponse, Order, OrderStatus } from "../types/order";
+import type {
+  CreateOrderInput,
+  GetOrdersResponse,
+  Order,
+  OrderFulfillmentType,
+  OrderPreview,
+  OrderStatus,
+} from "../types/order";
 
 export class OrderRequestError extends Error {
   constructor(
@@ -11,8 +18,12 @@ export class OrderRequestError extends Error {
   }
 }
 
-async function orderRequest<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await authenticatedFetch(url, init);
+async function orderRequest<T>(
+  url: string,
+  init?: RequestInit,
+  loginPath = "/admin/login",
+): Promise<T> {
+  const response = await authenticatedFetch(url, init, loginPath);
   const data: unknown = await response.json();
   if (response.ok) return data as T;
 
@@ -30,12 +41,16 @@ async function orderRequest<T>(url: string, init?: RequestInit): Promise<T> {
   throw new OrderRequestError(message, response.status);
 }
 
-export async function getOrders(): Promise<GetOrdersResponse> {
-  return orderRequest<GetOrdersResponse>("/api/orders");
+export async function getOrders(loginPath = "/admin/login"): Promise<GetOrdersResponse> {
+  return orderRequest<GetOrdersResponse>("/api/orders", undefined, loginPath);
 }
 
-export async function getOrder(id: string): Promise<Order> {
-  const response = await orderRequest<{ order: Order }>(`/api/orders/${id}`);
+export async function getOrder(id: string, loginPath = "/admin/login"): Promise<Order> {
+  const response = await orderRequest<{ order: Order }>(
+    `/api/orders/${id}`,
+    undefined,
+    loginPath,
+  );
   return response.order;
 }
 
@@ -45,5 +60,33 @@ export async function updateOrderStatus(id: string, status: OrderStatus): Promis
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ status }),
   });
+  return response.order;
+}
+
+export async function previewOrder(
+  fulfillmentType: OrderFulfillmentType,
+): Promise<OrderPreview> {
+  const response = await orderRequest<{ preview: OrderPreview }>(
+    "/api/orders/preview",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fulfillmentType }),
+    },
+    "/login",
+  );
+  return response.preview;
+}
+
+export async function createOrder(input: CreateOrderInput): Promise<Order> {
+  const response = await orderRequest<{ order: Order }>(
+    "/api/orders",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    "/login",
+  );
   return response.order;
 }

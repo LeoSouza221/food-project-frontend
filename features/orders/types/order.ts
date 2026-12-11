@@ -38,3 +38,38 @@ export interface Order {
 export interface GetOrdersResponse {
   orders: Order[];
 }
+
+export type OrderFulfillmentType = "delivery" | "pickup";
+
+export interface OrderPreview {
+  items: {
+    productId: string;
+    name: string;
+    unitPrice: number;
+    quantity: number;
+    subtotal: number;
+  }[];
+  subtotal: number;
+  deliveryFee: number;
+  total: number;
+}
+
+export interface OrderAddress {
+  street: string;
+  number: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+  complement?: string;
+}
+
+export type CreateOrderInput =
+  | {
+      fulfillmentType: "delivery";
+      deliveryAddress: OrderAddress;
+      notes?: string;
+    }
+  | {
+      fulfillmentType: "pickup";
+      notes?: string;
+    };

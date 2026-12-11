@@ -93,6 +93,20 @@ describe("session recovery", () => {
     expect(replace).toHaveBeenCalledWith("/admin/login");
   });
 
+  it("redirects customer requests to customer login after session expiration", async () => {
+    installLocks();
+    const replace = vi.fn();
+    vi.stubGlobal("window", { location: { replace } });
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(new Response(null, { status: 401 })));
+
+    await authenticatedFetch("/api/cart", undefined, "/login");
+
+    expect(replace).toHaveBeenCalledWith("/login");
+  });
+
   it("does not rotate tokens without cross-tab locking", async () => {
     vi.stubGlobal("navigator", {});
     const fetchMock = vi.fn();

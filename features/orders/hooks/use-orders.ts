@@ -6,7 +6,7 @@ import { getOrder, getOrders } from "../services/orders.service";
 export function useOrders() {
   return useQuery({
     queryKey: ["orders"],
-    queryFn: getOrders,
+    queryFn: () => getOrders(),
     staleTime: 60 * 1000,
     gcTime: 5 * 60 * 1000,
   });

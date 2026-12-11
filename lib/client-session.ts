@@ -32,7 +32,11 @@ export async function restoreSession(): Promise<boolean> {
   return withSessionLock(restoreSessionLocked);
 }
 
-export async function authenticatedFetch(url: string, init?: RequestInit): Promise<Response> {
+export async function authenticatedFetch(
+  url: string,
+  init?: RequestInit,
+  loginPath = "/admin/login",
+): Promise<Response> {
   return withSessionLock(async () => {
     const response = await fetch(url, init);
     if (response.status !== 401) return response;
@@ -40,11 +44,11 @@ export async function authenticatedFetch(url: string, init?: RequestInit): Promi
       throw new Error("Seu navegador não permite renovar a sessão com segurança. Entre novamente.");
     }
     if (!(await restoreSessionLocked())) {
-      window.location.replace("/admin/login");
+      window.location.replace(loginPath);
       return response;
     }
     const retry = await fetch(url, init);
-    if (retry.status === 401) window.location.replace("/admin/login");
+    if (retry.status === 401) window.location.replace(loginPath);
     return retry;
   });
 }

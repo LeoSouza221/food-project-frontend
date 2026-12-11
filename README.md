@@ -7,6 +7,8 @@ Interface web do Food Project, construída com Next.js e React. O frontend ofere
 - Tela de login administrativo em `/admin/login`.
 - Catálogo público em `/`, com busca por nome e filtro por categoria.
 - Cadastro público de clientes em `/register` e login de cliente em `/login`.
+- Carrinho do cliente em `/cart`, persistido pelo backend por usuário.
+- Checkout em `/checkout`, com retirada ou entrega e prévia de valores calculada pelo backend.
 - Área administrativa protegida por verificação do usuário e do papel `admin`.
 - Dashboard em `/admin` com contagens de pedidos e produtos e os cinco pedidos mais recentes.
 - Listagem, busca, criação, edição e exclusão de produtos em `/admin/products`.
@@ -19,7 +21,7 @@ Interface web do Food Project, construída com Next.js e React. O frontend ofere
 - Logout revoga o refresh token no backend e limpa a sessão local.
 - A sessão administrativa é renovada automaticamente quando o token de acesso expira.
 
-Os logins administrativo e de cliente usam endpoints distintos e validam explicitamente o papel retornado pelo backend. O cadastro público cria somente usuários `customer`, sem aceitar seleção de papel. Ambos os fluxos armazenam `data.accessToken` e `data.refreshToken` em cookies `HttpOnly`. O token de acesso expira após 15 minutos; a sessão de refresh tem duração máxima de sete dias no backend. Carrinho, checkout e histórico de pedidos do cliente ainda não estão disponíveis.
+Os logins administrativo e de cliente usam endpoints distintos e validam explicitamente o papel retornado pelo backend. O cadastro público cria somente usuários `customer`, sem aceitar seleção de papel. Ambos os fluxos armazenam `data.accessToken` e `data.refreshToken` em cookies `HttpOnly`; a recuperação de sessão aceita ambos os papéis, enquanto os layouts continuam protegendo suas áreas separadamente. O token de acesso expira após 15 minutos; a sessão de refresh tem duração máxima de sete dias no backend. O cliente pode gerenciar seu carrinho e finalizar pedidos; histórico e perfil ainda não estão disponíveis.
 
 ## Tecnologias
 
@@ -61,9 +63,9 @@ npm run lint
 npm test
 ```
 
-Os testes Vitest validam os contratos de autenticação administrativa e de cliente e os proxies de pedidos, produtos, categorias e usuários, sem exigir conexão com o backend.
+Os testes Vitest validam os contratos de autenticação, os proxies de carrinho e checkout e os recursos administrativos, sem exigir conexão com o backend.
 
-Para validar o fluxo manualmente, inicie o backend e o frontend e abra `/` sem autenticação; confira a busca, o filtro e os links para entrar e criar conta. Em `/register`, cadastre um cliente com endereço, telefone e senha válidos; confirme que email ou telefone duplicado e dados inválidos exibem erro. Entre em `/login` usando email ou telefone e a senha cadastrada. Uma conta de administrador não deve ser aceita nesse formulário. Encerre a sessão anterior antes de trocar entre contas.
+Para validar o fluxo manualmente, inicie o backend e o frontend e abra `/` sem autenticação; confira a busca, o filtro e os links para entrar e criar conta. Em `/register`, cadastre um cliente com endereço, telefone e senha válidos; confirme que email ou telefone duplicado e dados inválidos exibem erro. Entre em `/login` usando email ou telefone e a senha cadastrada. Uma conta de administrador não deve ser aceita nesse formulário. Encerre a sessão anterior antes de trocar entre contas. No catálogo, adicione produtos, abra `/cart`, altere quantidades e remova itens. Em `/checkout`, teste retirada e entrega, confira que a taxa e os totais vêm da prévia do backend e confirme o pedido.
 
 Autentique-se em `/admin/login` com uma conta administrativa. Em `/admin/products`, crie um produto, edite seu nome ou preço e exclua-o; tente também excluir um produto que esteja em um carrinho para verificar a mensagem de conflito do backend. Sem categorias, o formulário orienta cadastrá-las primeiro. Em `/admin/orders`, abra um pedido e atualize o status passo a passo; confira que estados terminais não oferecem novas ações. A partir do detalhe do pedido, consulte o cadastro do cliente em `/admin/users`. Pesquise usuários por nome, email ou telefone e confira o endereço no detalhe. Em `/admin/categories`, crie e edite uma categoria; tente excluir uma associada a produtos para conferir a mensagem de conflito. Confira em `/admin` os totais e pedidos contra a API; em andamento inclui confirmados, em preparo e prontos. Uma conta de cliente deve receber acesso negado; credenciais inválidas devem exibir erro. Aguarde 15 minutos e recarregue o painel em duas abas para testar a renovação. Clique em **Sair** e confirme que o painel exige autenticação.
 
@@ -72,6 +74,7 @@ Autentique-se em `/admin/login` com uma conta administrativa. Em `/admin/product
 ```text
 app/
 ├── (auth)/              # login de cliente, cadastro e login admin
+├── (customer)/          # área protegida do cliente: carrinho e checkout
 ├── admin/               # dashboard, pedidos, produtos, categorias e usuários
 ├── api/                 # proxy para autenticação, catálogo, pedidos e usuários
 └── layout.tsx
@@ -81,6 +84,7 @@ components/
 └── ui/
 features/
 ├── auth/
+├── cart/
 ├── categories/
 ├── dashboard/
 ├── orders/
@@ -96,10 +100,11 @@ As páginas administrativas usam a camada `features/` para componentes, hooks e 
 
 - A renovação usa Web Locks para coordenar refresh, logout e requisições autenticadas entre abas da mesma origem; requer navegador compatível e contexto seguro (HTTPS ou localhost). Sem Web Locks, o usuário deve encerrar a sessão e entrar novamente. A rotação não estende o prazo de sete dias da sessão no backend.
 - `POST /users` é público e cria sempre um cliente; o frontend envia apenas nome, email, telefone, senha e endereço. `POST /auth/login` recebe identificador (email ou telefone) e senha; o proxy administrativo aceita somente `admin`, enquanto o proxy de cliente aceita somente `customer`. Sessões de ambos os papéis usam os mesmos cookies e precisam ser encerradas antes de iniciar outra.
+- `GET/DELETE /cart`, `POST /cart/items` e `PATCH/DELETE /cart/items/:productId` exigem autenticação no backend; o proxy encaminha o token HttpOnly e os valores retornados pelo backend são a fonte do carrinho. A quantidade por produto é limitada a 99.
 - Se a revogação falhar, os cookies são mantidos para nova tentativa. Sessões criadas antes da integração do refresh token só podem ser encerradas localmente pelo frontend. O logout revoga o refresh token, mas o JWT de acesso já emitido continua válido no backend até expirar.
 - O backend limita todas as rotas de autenticação pelo IP da conexão; quando vários usuários acessam pelo mesmo servidor Next.js, esse limite é compartilhado.
 - As listagens `GET /products` e `GET /categories` são públicas no backend; consultas por ID e escritas continuam protegidas. O proxy público não usa credenciais privilegiadas.
-- O carrinho e os pedidos já existem no backend. `POST /orders/preview` calcula itens, subtotal, taxa e total a partir do carrinho autenticado sem alterá-lo; `POST /orders` recalcula os valores e esvazia o carrinho. A interface de checkout ainda não foi implementada.
+- `POST /orders/preview` calcula itens, subtotal, taxa e total a partir do carrinho autenticado sem alterá-lo; `POST /orders` recebe somente fulfillment, endereço de entrega quando necessário e observações, recalcula os valores e esvazia o carrinho.
 - Pedidos incluem `userId`, mas não os dados do cliente; o administrador pode consultá-los pela API de usuários.
 - O dashboard consulta as listas completas de pedidos e produtos: a API atual não oferece paginação nem endpoint de indicadores. Os horários são exibidos no fuso de Brasília.
 - A consulta de usuários também não é paginada; a API retorna `id`, nome, email, telefone, papel e endereço, sem data de criação.
@@ -108,4 +113,4 @@ As páginas administrativas usam a camada `features/` para componentes, hooks e 
 
 ## Próximos passos
 
-- Implementar carrinho, checkout, pedidos e perfil de cliente sobre os contratos do backend.
+- Implementar histórico de pedidos e perfil de cliente sobre os contratos do backend.

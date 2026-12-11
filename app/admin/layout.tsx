@@ -17,7 +17,7 @@ async function AdminContent({ children }: AdminContentProps) {
 
   if (!user) {
     if ((await cookies()).get(REFRESH_COOKIE)?.value) {
-      return <SessionRecovery />;
+      return <SessionRecovery loginPath="/admin/login" />;
     }
     redirect("/admin/login");
   }

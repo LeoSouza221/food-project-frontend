@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { restoreSession } from "@/lib/client-session";
 
-export function SessionRecovery() {
+export function SessionRecovery({ loginPath = "/admin/login" }: { loginPath?: string }) {
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState("");
   const router = useRouter();
@@ -16,7 +16,7 @@ export function SessionRecovery() {
       (restored) => {
         if (!active) return;
         if (restored) router.refresh();
-        else router.replace("/admin/login");
+        else router.replace(loginPath);
       },
       (reason: unknown) => {
         if (active) setError(reason instanceof Error ? reason.message : "Erro ao renovar a sessão.");
@@ -25,7 +25,7 @@ export function SessionRecovery() {
     return () => {
       active = false;
     };
-  }, [attempt, router]);
+  }, [attempt, loginPath, router]);
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4">
@@ -38,7 +38,7 @@ export function SessionRecovery() {
           }}>
             Tentar novamente
           </Button>
-          <Button variant="outline" onClick={() => router.replace("/admin/login")}>
+          <Button variant="outline" onClick={() => router.replace(loginPath)}>
             Ir para login
           </Button>
         </>

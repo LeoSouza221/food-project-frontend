@@ -5,7 +5,7 @@ vi.mock("next/headers", () => ({
   cookies: vi.fn(async () => ({ get: cookieGet })),
 }));
 
-import { GET } from "./route";
+import { GET, POST } from "./route";
 
 beforeEach(() => {
   cookieGet.mockReset();
@@ -35,6 +35,34 @@ describe("GET /api/orders", () => {
       }),
     );
     expect(await response.json()).toEqual({ orders: [{ id: "order-id", status: "pending" }] });
+  });
+
+  describe("POST /api/orders", () => {
+    it("forwards the creation payload without accepting client totals", async () => {
+      cookieGet.mockReturnValue({ value: "access-token" });
+      const body = {
+        fulfillmentType: "pickup",
+        notes: "Sem guardanapos",
+      };
+      const result = { order: { id: "order-id", total: 20 } };
+      const fetchMock = vi.fn().mockResolvedValue(Response.json(result, { status: 201 }));
+      vi.stubGlobal("fetch", fetchMock);
+
+      const response = await POST(
+        new Request("http://localhost/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }),
+      );
+
+      expect(response.status).toBe(201);
+      expect(await response.json()).toEqual(result);
+      expect(fetchMock).toHaveBeenCalledWith(
+        "http://backend.test/orders",
+        expect.objectContaining({ method: "POST", body: JSON.stringify(body) }),
+      );
+    });
   });
 
   it("rejects requests without a token", async () => {

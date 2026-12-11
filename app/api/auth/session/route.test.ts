@@ -10,11 +10,18 @@ beforeEach(() => {
 });
 
 describe("GET /api/auth/session", () => {
-  it("only confirms administrative sessions", async () => {
-    getCurrentUser.mockResolvedValue({ id: "admin", role: "admin" });
-    expect((await GET()).status).toBe(200);
-    getCurrentUser.mockResolvedValue({ id: "customer", role: "customer" });
-    expect((await GET()).status).toBe(403);
+  it.each([
+    { id: "admin", role: "admin" },
+    { id: "customer", role: "customer" },
+  ])("returns authenticated session data for $role", async (user) => {
+    getCurrentUser.mockResolvedValue(user);
+    const response = await GET();
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ success: true, data: { user } });
+  });
+
+  it("rejects requests without an authenticated user", async () => {
     getCurrentUser.mockResolvedValue(null);
     expect((await GET()).status).toBe(401);
   });
