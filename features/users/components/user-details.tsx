@@ -29,7 +29,7 @@ export function UserDetails({ id }: { id: string }) {
             : "Não foi possível carregar o cadastro."}
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" render={<Link href="/admin/users" />}>
+          <Button nativeButton={false} variant="outline" render={<Link href="/admin/users" />}>
             <ArrowLeft />
             Voltar aos usuários
           </Button>
@@ -41,7 +41,7 @@ export function UserDetails({ id }: { id: string }) {
 
   return (
     <div className="space-y-4">
-      <Button variant="outline" render={<Link href="/admin/users" />}>
+      <Button nativeButton={false} variant="outline" render={<Link href="/admin/users" />}>
         <ArrowLeft />
         Voltar aos usuários
       </Button>

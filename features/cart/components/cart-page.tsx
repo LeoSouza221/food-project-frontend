@@ -51,7 +51,9 @@ export function CartPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-muted-foreground">Explore o cardápio e adicione seus produtos favoritos.</p>
-          <Button render={<Link href="/" />}>Ver cardápio</Button>
+          <Button nativeButton={false} render={<Link href="/" />}>
+            Ver cardápio
+          </Button>
         </CardContent>
       </Card>
     );
@@ -145,7 +147,7 @@ export function CartPage() {
             <p className="text-sm text-muted-foreground">Subtotal</p>
             <p className="text-xl font-semibold">{money.format(cart.total)}</p>
           </div>
-          <Button render={<Link href="/checkout" />} size="lg">
+          <Button nativeButton={false} render={<Link href="/checkout" />} size="lg">
             Continuar para checkout
           </Button>
         </CardContent>

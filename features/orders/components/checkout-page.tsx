@@ -126,7 +126,9 @@ export function CheckoutPage() {
           <p>
             Total: <span className="font-semibold">{money.format(createdOrder.total)}</span>
           </p>
-          <Button render={<Link href="/" />}>Voltar ao cardápio</Button>
+          <Button nativeButton={false} render={<Link href="/" />}>
+            Voltar ao cardápio
+          </Button>
         </CardContent>
       </Card>
     );
@@ -140,7 +142,7 @@ export function CheckoutPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-muted-foreground">Adicione produtos ao carrinho antes do checkout.</p>
-          <Button render={<Link href="/cart" />} variant="outline">
+          <Button nativeButton={false} render={<Link href="/cart" />} variant="outline">
             Voltar ao carrinho
           </Button>
         </CardContent>

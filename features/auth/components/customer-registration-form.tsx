@@ -121,7 +121,9 @@ export function CustomerRegistrationForm() {
         {registered ? (
           <div className="space-y-4" role="status">
             <p>Conta criada com sucesso. Agora você já pode entrar.</p>
-            <Button render={<Link href="/login" />}>Ir para o login</Button>
+            <Button nativeButton={false} render={<Link href="/login" />}>
+              Ir para o login
+            </Button>
           </div>
         ) : (
           <form className="space-y-6" onSubmit={handleSubmit}>

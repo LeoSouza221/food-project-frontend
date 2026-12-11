@@ -83,7 +83,9 @@ export function ProductForm({
       <Card>
         <CardContent className="space-y-3 py-6">
           <p>Cadastre uma categoria antes de criar ou editar produtos.</p>
-          <Button render={<Link href="/admin/categories" />}>Gerenciar categorias</Button>
+          <Button nativeButton={false} render={<Link href="/admin/categories" />}>
+            Gerenciar categorias
+          </Button>
         </CardContent>
       </Card>
     );

@@ -52,7 +52,7 @@ export function OrderDetails({ id }: { id: string }) {
       <div role="alert" className="space-y-3">
         <p>{orderQuery.error instanceof OrderRequestError ? orderQuery.error.message : "Não foi possível carregar o pedido."}</p>
         <div className="flex gap-2">
-          <Button variant="outline" render={<Link href="/admin/orders" />}>
+          <Button nativeButton={false} variant="outline" render={<Link href="/admin/orders" />}>
             <ArrowLeft /> Voltar aos pedidos
           </Button>
           <Button onClick={() => void orderQuery.refetch()}>Tentar novamente</Button>
@@ -66,7 +66,7 @@ export function OrderDetails({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
-      <Button variant="outline" render={<Link href="/admin/orders" />}>
+      <Button nativeButton={false} variant="outline" render={<Link href="/admin/orders" />}>
         <ArrowLeft /> Voltar aos pedidos
       </Button>
 
